@@ -1,3 +1,5 @@
+import requests
+from django.conf import settings
 from django.contrib.auth.views import PasswordChangeView, PasswordChangeDoneView
 from .forms import RegisterForm, VerifyForm, EditProfileForm
 from django.views.generic import CreateView, FormView, TemplateView, UpdateView
@@ -5,6 +7,24 @@ from django.urls import reverse_lazy
 from django.contrib import messages
 from .service import UserService
 from django.contrib.auth.mixins import LoginRequiredMixin
+
+def verify_recaptcha(request):
+    token = request.POST.get("g-recaptcha-response")
+    if not token:
+        return False
+    try:
+        response = requests.post(
+            "https://www.google.com/recaptcha/api/siteverify",
+            data={
+                "secret": settings.RECAPTCHA_SECRET_KEY,
+                "response": token,
+                "remoteip": request.META.get("REMOTE_ADDR"),
+            },
+            timeout=5,
+        )
+        return response.json().get("success", False)
+    except requests.RequestException:
+        return False
 
 class RegisterView(FormView):
     form_class = RegisterForm

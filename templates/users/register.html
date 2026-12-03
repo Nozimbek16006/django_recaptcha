@@ -2,9 +2,14 @@
 {% block title %} Register Sahifasi {% endblock %}
 
 {% block content %}
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
+
+        <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
+
         <button type="submit">Register</button>
     </form>
 {% endblock %}
